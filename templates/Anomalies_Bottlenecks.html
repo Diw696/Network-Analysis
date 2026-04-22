@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bottlenecks & Anomalies</title>
+    <style>
+        /* General body styling */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+
+        /* Header styling */
+        header {
+            background-color: #333;
+            color: #fff;
+            padding: 10px 20px;
+            text-align: center;
+        }
+
+        /* Navigation bar styling */
+        nav {
+            background-color: #444;
+            display: flex;
+            justify-content: center;
+            padding: 10px 0;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 10px 15px;
+        }
+        nav a:hover {
+            background-color: #575757;
+            border-radius: 5px;
+        }
+
+        /* Container styling */
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Section styling */
+        .section {
+            margin-bottom: 30px;
+        }
+        .section h2 {
+            margin-bottom: 15px;
+            color: #333;
+            text-align: left;
+        }
+
+        /* Table styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        table th {
+            background-color: #333;
+            color: white;
+        }
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Footer styling */
+        footer {
+            text-align: center;
+            padding: 10px 0;
+            background-color: #333;
+            color: white;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <h1>Bottlenecks & Anomalies</h1>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav>
+        <a href="/packets">Packets</a>
+        <a href="/anomalies_bottlenecks">Bottlenecks & Anomalies</a>
+        <a href="/graph">Graph</a>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Anomalies Section -->
+        <div class="section">
+            <h2>Anomalies</h2>
+            <table id="anomalies-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Timestamp</th>
+                        <th>Type</th>
+                        <th>Source IP</th>
+                        <th>Destination IP</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated dynamically -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Bottlenecks Section -->
+        <div class="section">
+            <h2>Bottlenecks</h2>
+            <table id="bottlenecks-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Timestamp</th>
+                        <th>Type</th>
+                        <th>Source IP</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Network Monitoring System</p>
+    </footer>
+
+    <script>
+        // Fetch and populate anomalies
+        function fetchAnomalies() {
+            fetch('/get_anomalies')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.querySelector('#anomalies-table tbody');
+                    tableBody.innerHTML = '';
+                    data.forEach(anomaly => {
+                        const row = `
+                            <tr>
+                                <td>${anomaly.id}</td>
+                                <td>${anomaly.timestamp}</td>
+                                <td>${anomaly.anomaly_type}</td>
+                                <td>${anomaly.source_ip}</td>
+                                <td>${anomaly.destination_ip || 'N/A'}</td>
+                                <td>${anomaly.details}</td>
+                            </tr>
+                        `;
+                        tableBody.innerHTML += row;
+                    });
+                });
+        }
+
+        // Fetch and populate bottlenecks
+        function fetchBottlenecks() {
+            fetch('/get_bottlenecks')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.querySelector('#bottlenecks-table tbody');
+                    tableBody.innerHTML = '';
+                    data.forEach(bottleneck => {
+                        const row = `
+                            <tr>
+                                <td>${bottleneck.id}</td>
+                                <td>${bottleneck.timestamp}</td>
+                                <td>${bottleneck.bottleneck_type}</td>
+                                <td>${bottleneck.source_ip || 'N/A'}</td>
+                                <td>${bottleneck.details}</td>
+                            </tr>
+                        `;
+                        tableBody.innerHTML += row;
+                    });
+                });
+        }
+
+        // Refresh data every 1.5 seconds
+        setInterval(() => {
+            fetchAnomalies();
+            fetchBottlenecks();
+        }, 1.5);
+
+        // Initial fetch
+        fetchAnomalies();
+        fetchBottlenecks();
+    </script>
+</body>
+</html>
